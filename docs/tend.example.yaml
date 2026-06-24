@@ -45,6 +45,15 @@ bot_name: my-project-bot
 #
 # protected_branches: ["release", "staging"]
 
+# ## Unsafe private-repo branch-protection opt-out
+#
+# Tend normally refuses to run unless the default branch is protected. Only
+# set this when GitHub branch protection is unavailable for a private repo and
+# you accept that the bot can merge or push to the default branch without
+# human approval.
+#
+# unsafe_allow_unprotected_default_branch: true
+
 # ## Secrets
 #
 # Repo secrets, by harness:

@@ -51,7 +51,10 @@ There are two load-bearing boundaries, one per path code can take.
 merge. A GitHub ruleset (or branch protection) prevents the bot from merging
 to protected branches (the default branch plus any in `protected_branches`)
 regardless of review status, and the composite action refuses to start if the
-default branch isn't protected.
+default branch isn't protected. Private repos that cannot enable branch
+protection can set `unsafe_allow_unprotected_default_branch: true` to bypass
+that runtime refusal, but this is an accepted-risk mode: the bot can merge or
+push to the default branch without human approval.
 
 **Environment-protected secrets** (below) covers code that runs *without* a
 merge: a tag push, a release, a manual or chained dispatch. The merge

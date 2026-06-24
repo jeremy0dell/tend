@@ -49,6 +49,7 @@ def test_bot_name_only(tmp_path: Path) -> None:
     assert cfg.setup == []
     assert cfg.workflows == {}
     assert cfg.allowed_repo_secrets == []
+    assert cfg.unsafe_allow_unprotected_default_branch is False
 
 
 # ---------------------------------------------------------------------------
@@ -105,7 +106,41 @@ def test_protected_branches_empty_string_rejected(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 2c. model
+# 2c. unsafe_allow_unprotected_default_branch
+# ---------------------------------------------------------------------------
+
+
+def test_unsafe_allow_unprotected_default_branch_parsed(tmp_path: Path) -> None:
+    path = _write_config(
+        tmp_path,
+        dedent("""\
+        bot_name: my-bot
+        unsafe_allow_unprotected_default_branch: true
+    """),
+    )
+    cfg = Config.load(path)
+    assert cfg.unsafe_allow_unprotected_default_branch is True
+
+
+def test_unsafe_allow_unprotected_default_branch_string_rejected(
+    tmp_path: Path,
+) -> None:
+    path = _write_config(
+        tmp_path,
+        dedent("""\
+        bot_name: my-bot
+        unsafe_allow_unprotected_default_branch: "true"
+    """),
+    )
+    with pytest.raises(
+        ClickException,
+        match="unsafe_allow_unprotected_default_branch must be a boolean",
+    ):
+        Config.load(path)
+
+
+# ---------------------------------------------------------------------------
+# 2d. model
 # ---------------------------------------------------------------------------
 
 

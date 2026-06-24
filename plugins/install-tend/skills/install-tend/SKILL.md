@@ -257,6 +257,9 @@ removes the file from the default branch.
 
 Verify workflow files appear in `.github/workflows/tend-*.yaml`. Run
 `uvx tend@latest check` to validate branch protection, secrets, and bot access.
+If private-repo branch protection is unavailable and the user explicitly
+accepts that risk, set `unsafe_allow_unprotected_default_branch: true` in
+`.config/tend.yaml` before regenerating workflows.
 
 Check for workflows using `anthropics/claude-code-action`:
 

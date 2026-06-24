@@ -15,6 +15,12 @@ inputs:
   github_token:
     required: true
     description: GitHub token for API access and pushing commits
+  unsafe_allow_unprotected_default_branch:
+    default: "false"
+    description: >-
+      UNSAFE: allow Tend to run when the default branch is unprotected. Use
+      only when GitHub branch protection is unavailable and the repo owner has
+      accepted that the bot can merge or push to the default branch.
   claude_code_oauth_token:
     required: false
     default: ""
@@ -88,6 +94,7 @@ runs:
       run: bash "${{ github.action_path }}/../shared/steps/security-preflight.sh"
       env:
         GITHUB_TOKEN: ${{ inputs.github_token }}
+        UNSAFE_ALLOW_UNPROTECTED_DEFAULT_BRANCH: ${{ inputs.unsafe_allow_unprotected_default_branch }}
 
     - name: Rate limit preflight
       shell: bash

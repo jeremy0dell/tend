@@ -32,6 +32,7 @@ KNOWN_TOP_LEVEL = {
     "model",
     "effort",
     "protected_branches",
+    "unsafe_allow_unprotected_default_branch",
     "secrets",
     "setup",
     "workflows",
@@ -141,6 +142,7 @@ class Config:
     effort: str
     setup: list[SetupStep]
     workflows: dict[str, WorkflowConfig]
+    unsafe_allow_unprotected_default_branch: bool = False
     # Owner of the repo where workflows will run. Used to gate jobs that fail
     # noisily on forks (no access to bot/Claude secrets). Not user-configurable;
     # cli.init populates this via `gh repo view` so fork-based maintainer
@@ -236,6 +238,14 @@ class Config:
         ):
             raise click.ClickException(
                 "protected_branches must be a list of non-empty strings"
+            )
+
+        unsafe_allow_unprotected_default_branch = raw.get(
+            "unsafe_allow_unprotected_default_branch", False
+        )
+        if not isinstance(unsafe_allow_unprotected_default_branch, bool):
+            raise click.ClickException(
+                "unsafe_allow_unprotected_default_branch must be a boolean"
             )
 
         secrets = raw.get("secrets", {}) or {}
@@ -394,5 +404,6 @@ class Config:
             effort=effort,
             setup=setup,
             workflows=workflows,
+            unsafe_allow_unprotected_default_branch=unsafe_allow_unprotected_default_branch,
             allowed_repo_secrets=allowed,
         )

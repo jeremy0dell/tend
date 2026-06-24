@@ -35,6 +35,7 @@ def _config(
     claude_token_secret: str = "T2",
     harness: str = "claude",
     model: str = "opus",
+    unsafe_allow_unprotected_default_branch: bool = False,
 ) -> Config:
     """Build a Config for tests without hand-listing every positional arg."""
     return Config(
@@ -50,6 +51,7 @@ def _config(
         effort="",
         setup=[],
         workflows={},
+        unsafe_allow_unprotected_default_branch=unsafe_allow_unprotected_default_branch,
     )
 
 
@@ -617,6 +619,42 @@ def test_run_all_checks_with_explicit_repo() -> None:
     ):
         results = run_all_checks(_config(), repo="owner/repo")
     assert all(r.passed is True for r in results)
+
+
+def test_run_all_checks_can_accept_unprotected_default_branch_risk() -> None:
+    """The unsafe opt-out only downgrades the default branch check."""
+
+    def fake_gh(*args, **kwargs):
+        url = args[1]
+        if url == "repos/owner/repo" and "--jq" in args and ".default_branch" in args:
+            return _make_completed("main\n")
+        if "branches/main" in url and ".protected" in args:
+            return _make_completed("false\n")
+        if "branches/v1" in url and ".protected" in args:
+            return _make_completed("false\n")
+        if "collaborators" in url:
+            return _make_completed("write\n")
+        if "secrets" in url:
+            return _make_completed('["T1","T2"]\n')
+        return _make_completed(returncode=1)
+
+    with (
+        patch("shutil.which", return_value="/usr/bin/gh"),
+        patch("tend.checks._gh", side_effect=fake_gh),
+    ):
+        results = run_all_checks(
+            _config(
+                protected_branches=["v1"],
+                unsafe_allow_unprotected_default_branch=True,
+            ),
+            repo="owner/repo",
+        )
+
+    by_name = {r.name: r for r in results}
+    assert by_name["branch-protection:main"].passed is True
+    assert "UNSAFE" in by_name["branch-protection:main"].message
+    assert by_name["branch-protection:v1"].passed is False
+    assert "NOT protected" in by_name["branch-protection:v1"].message
 
 
 def test_run_all_checks_allowlist_includes_bot_secrets() -> None:

@@ -459,7 +459,21 @@ def run_all_checks(cfg: Config, repo: str | None = None) -> list[CheckResult]:
         cfg.allowed_repo_secrets
     )
 
-    results = [check_branch_protection(repo, default_branch)]
+    default_branch_check = check_branch_protection(repo, default_branch)
+    if (
+        cfg.unsafe_allow_unprotected_default_branch
+        and default_branch_check.passed is False
+        and "NOT protected" in default_branch_check.message
+    ):
+        default_branch_check = CheckResult(
+            default_branch_check.name,
+            True,
+            f"UNSAFE: Branch '{default_branch}' is not protected, but "
+            "unsafe_allow_unprotected_default_branch is true. The bot can "
+            "merge or push to the default branch without review.",
+        )
+
+    results = [default_branch_check]
     for branch in cfg.protected_branches:
         if branch != default_branch:
             results.append(check_branch_protection(repo, branch))

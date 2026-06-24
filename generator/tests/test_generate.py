@@ -237,6 +237,24 @@ def test_claude_workflows_emit_both_auth_inputs(tmp_path: Path) -> None:
         )
 
 
+def test_unsafe_unprotected_default_branch_input_only_when_enabled(
+    tmp_path: Path,
+) -> None:
+    cfg = Config.load(_minimal_config(tmp_path))
+    for wf in generate_all(cfg):
+        assert "unsafe_allow_unprotected_default_branch" not in wf.content, (
+            f"{wf.filename} should not opt out by default"
+        )
+
+    cfg = Config.load(
+        _minimal_config(tmp_path, "unsafe_allow_unprotected_default_branch: true\n")
+    )
+    for wf in generate_all(cfg):
+        assert "unsafe_allow_unprotected_default_branch: true" in wf.content, (
+            f"{wf.filename} missing unsafe opt-out input"
+        )
+
+
 def test_custom_prompt(tmp_path: Path) -> None:
     extra = dedent("""\
         workflows:

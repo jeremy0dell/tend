@@ -56,6 +56,10 @@ required reviewers on the Environment, before release or deploy secrets
 are migrated there.
 
 The composite action refuses to start if the default branch is unprotected.
+Private repos that cannot enable branch protection can set
+`unsafe_allow_unprotected_default_branch: true` to bypass that runtime
+refusal, but this is an accepted-risk mode: the bot can merge or push to the
+default branch without human approval.
 
 Everything else (config pinning, rate limiting, fixed prompts) is defense
 in depth.

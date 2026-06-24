@@ -39,6 +39,9 @@
 {% endif %}
           bot_name: <<cfg.bot_name>>
           model: <<cfg.model>>
+{% if cfg.unsafe_allow_unprotected_default_branch %}
+          unsafe_allow_unprotected_default_branch: true
+{% endif %}
           <<prompt_body>>
 {%- endmacro %}
 
